@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debt Avalanche vs. Snowball Payoff Calculator  Save Interest &amp; Get Debt-Free</title>
+<meta name="description" content="Compare Debt Avalanche vs. Debt Snowball payoff strategies across credit cards and loans. Calculate exact debt-free date and total interest saved worldwide.">
+<style>
+:root{--primary:#1d4ed8;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#475569;--border:#e2e8f0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px 16px;line-height:1.6}
+.wrapper{max-width:900px;margin:auto}
+nav{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid #cbd5e1;color:#334155;background:#fff}
+nav a.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+header{text-align:center;margin-bottom:24px}
+header h1{font-size:27px;margin:0 0 8px}
+header p{color:var(--muted);font-size:15px;margin:0}
+.card{background:var(--card);padding:24px;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(15,23,42,.05);margin-bottom:20px}
+.top-bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+input,select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{background:#f8fafc;font-size:12px;text-transform:uppercase;color:var(--muted)}
+.num{width:95px}
+.btn-sec{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+@media(max-width:700px){.kpi-grid{grid-template-columns:1fr}}
+.kpi{background:#0f172a;color:#fff;padding:16px;border-radius:10px}
+.kpi.light{background:#eff6ff;color:#0f172a;border:1px solid #bfdbfe}
+.kpi-lbl{font-size:11px;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.kpi.light .kpi-lbl{color:#1d4ed8}
+.kpi-val{font-size:24px;font-weight:700;margin-top:4px}
+.kpi-sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+.kpi.light .kpi-sub{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<nav>
+<a href="index.html" class="active">1. Debt Avalanche vs. Snowball</a>
+<a href="startup-runway.html">2. Startup Runway &amp; Burn Rate</a>
+<a href="inflation-calculator.html">3. Inflation Purchasing Power</a>
+</nav>
+<header>
+<h1>Debt Avalanche vs. Snowball Payoff Optimizer</h1>
+<p>Allocate extra monthly cash flow strategically to eliminate high-interest debt fastest and minimize total interest paid.</p>
+</header>
+<div class="card">
+<div class="top-bar">
+<label><strong>Currency:</strong> <select id="sym" onchange="calcDebt()"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="A$">A$ AUD</option><option value="&#8358;">&#8358; NGN</option></select></label>
+<label><strong>Extra Monthly Payment:</strong> <input type="number" id="extra" value="300" style="width:110px" oninput="calcDebt()"></label>
+<button type="button" class="btn-sec" onclick="addDebt('Personal Loan', 3500, 12.5, 110)">+ Add Debt</button>
+</div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Debt Name</th><th>Balance</th><th>APR (%)</th><th>Min. Monthly</th><th></th></tr></thead>
+<tbody id="debts"></tbody>
+</table>
+</div>
+<div class="kpi-grid">
+<div class="kpi"><div class="kpi-lbl">Debt Avalanche Payoff</div><div class="kpi-val" id="av_months">0 Months</div><div class="kpi-sub" id="av_int">Total Interest: $0</div></div>
+<div class="kpi light"><div class="kpi-lbl">Debt Snowball Payoff</div><div class="kpi-val" id="sn_months">0 Months</div><div class="kpi-sub" id="sn_int">Total Interest: $0</div></div>
+<div class="kpi light"><div class="kpi-lbl">Interest Saved vs. Minimums</div><div class="kpi-val" id="saved_int">$0</div><div class="kpi-sub">By applying extra monthly payment</div></div>
+</div>
+</div>
+<div class="card">
+<h2 style="margin-top:0;font-size:19px">Avalanche vs. Snowball: Which Method Wins?</h2>
+<ul>
+<li><strong>Debt Avalanche (Highest APR First):</strong> Directs all extra cash toward the debt with the highest interest rate while paying minimums on othersmathematically guaranteed to save the most money.</li>
+<li><strong>Debt Snowball (Smallest Balance First):</strong> Pays off the smallest balance first to eliminate monthly bills quickly and build psychological momentum.</li>
+</ul>
+</div>
+</div>
+<script>
+const initDebts=[
+['Credit Card A',4200,22.9,125],
+['Auto / Car Loan',8500,7.5,210],
+['Store / BNPL Balance',1200,18.0,45]
+];
+function addDebt(name,bal,apr,min){
+const tr=document.createElement('tr');
+tr.innerHTML=`<td><input type="text" value="${name}" style="width:160px"></td>
+<td><input type="number" class="num bal" value="${bal}" oninput="calcDebt()"></td>
+<td><input type="number" step="any" class="num apr" value="${apr}" oninput="calcDebt()"></td>
+<td><input type="number" class="num min" value="${min}" oninput="calcDebt()"></td>
+<td><button type="button" class="btn-sec" onclick="this.closest('tr').remove();calcDebt()">&times;</button></td>`;
+document.getElementById('debts').appendChild(tr);
+calcDebt();
+}
+function simulate(items, extraBudget, mode){
+let list=items.map(d=>({...d}));
+let months=0, totalInt=0;
+while(list.some(d=>d.bal>0.01) && months<600){
+months++;
+let pool=extraBudget;
+list.forEach(d=>{
+if(d.bal>0){
+const interest=d.bal*(d.apr/100/12);
+totalInt+=interest;
+d.bal+=interest;
+const pay=Math.min(d.bal, d.min);
+d.bal-=pay;
+if(pay<d.min) pool+=(d.min-pay);
+}else{
+pool+=d.min;
+}
+});
+const active=list.filter(d=>d.bal>0.01);
+if(mode==='avalanche') active.sort((a,b)=>b.apr-a.apr);
+if(mode==='snowball') active.sort((a,b)=>a.bal-b.bal);
+for(const d of active){
+if(pool<=0) break;
+const apply=Math.min(d.bal, pool);
+d.bal-=apply;
+pool-=apply;
+}
+}
+return {months, totalInt};
+}
+function calcDebt(){
+const sym=document.getElementById('sym').value;
+const extra=parseFloat(document.getElementById('extra').value)||0;
+const items=[];
+document.querySelectorAll('#debts tr').forEach(tr=>{
+items.push({
+bal:parseFloat(tr.querySelector('.bal').value)||0,
+apr:parseFloat(tr.querySelector('.apr').value)||0,
+min:parseFloat(tr.querySelector('.min').value)||0
+});
+});
+const base=simulate(items, 0, 'avalanche');
+const av=simulate(items, extra, 'avalanche');
+const sn=simulate(items, extra, 'snowball');
+const saved=Math.max(0, base.totalInt - av.totalInt);
+document.getElementById('av_months').textContent=av.months+' Months';
+document.getElementById('av_int').textContent='Total Interest: '+sym+Math.round(av.totalInt).toLocaleString();
+document.getElementById('sn_months').textContent=sn.months+' Months';
+document.getElementById('sn_int').textContent='Total Interest: '+sym+Math.round(sn.totalInt).toLocaleString();
+document.getElementById('saved_int').textContent=sym+Math.round(saved).toLocaleString();
+}
+initDebts.forEach(d=>addDebt(...d));
+</script>
+</body>
+</html>
